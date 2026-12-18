@@ -1,30 +1,13 @@
 #!/usr/bin/env python3
 
 import os
-import sys
 import html
-from urllib.parse import parse_qs
-from pathlib import Path
 
 import psycopg2
 
 from db import execute_query, get_connection
+from common import render_page, get_post_data
 
-
-TEMPLATE_PATH = Path(__file__).parent / "templates" / "base.html"
-
-
-def render_page(content):
-    """Loads the common HTML template."""
-    template = TEMPLATE_PATH.read_text(encoding="utf-8")
-    return template.replace("{content}", content)
-
-
-def get_post_data():
-    """Reads data submitted through an HTML POST form."""
-    content_length = int(os.environ.get("CONTENT_LENGTH", 0))
-    body = sys.stdin.read(content_length)
-    return parse_qs(body)
 
 
 def register_payment(order_no, cust_no):

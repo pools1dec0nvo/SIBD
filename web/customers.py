@@ -2,35 +2,12 @@
 
 import sys
 import html
-from urllib.parse import parse_qs
 
 import psycopg2
+
 from db import execute_query
-from pathlib import Path
+from common import render_page, get_post_data
 
-
-TEMPLATE_PATH = Path(__file__).parent / "templates" / "base.html"
-
-
-def render_page(content):
-    """Loads the common HTML template and inserts the page content."""
-    template = TEMPLATE_PATH.read_text(encoding="utf-8")
-    return template.replace("{content}", content)
-
-
-def get_form_data():
-    """Reads data submitted through an HTML POST form."""
-    content_length = int(sys.environ.get("CONTENT_LENGTH", 0)) if hasattr(sys, "environ") else 0
-    return {}
-
-
-def get_post_data():
-    """Reads POST form data from the CGI request."""
-    import os
-
-    content_length = int(os.environ.get("CONTENT_LENGTH", 0))
-    body = sys.stdin.read(content_length)
-    return parse_qs(body)
 
 
 def main():

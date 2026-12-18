@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
 
-from pathlib import Path
 import html
+
 from db import execute_query
+from common import render_page
 
-
-TEMPLATE_PATH = Path(__file__).parent / "templates" / "base.html"
-
-
-def render_page(content):
-    template = TEMPLATE_PATH.read_text(encoding="utf-8")
-    return template.replace("{content}", content)
 
 
 def get_dashboard_data():
