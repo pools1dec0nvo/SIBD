@@ -6,8 +6,7 @@ import html
 import psycopg2
 
 from db import execute_query, get_connection
-from common import render_page, get_post_data
-
+from common import render_page, get_post_data, get_page, pager, PAGE_SIZE
 
 
 def register_payment(order_no, cust_no):
@@ -105,7 +104,13 @@ def main():
     if not order_options:
         order_options = '<option value="">No unpaid orders available</option>'
 
-    # Retrieve registered payments.
+    # Retrieve the requested page of payments.
+    total = execute_query(
+        "SELECT COUNT(*) FROM pay",
+        fetch=True
+    )[0][0]
+    page, offset = get_page(total)
+
     payments = execute_query(
         """
         SELECT p.order_no, p.cust_no, c.name, o.date
@@ -113,7 +118,10 @@ def main():
         JOIN customer c ON p.cust_no = c.cust_no
         JOIN "order" o ON p.order_no = o.order_no
         ORDER BY p.order_no
+        OFFSET %s ROWS
+        FETCH FIRST %s ROWS ONLY
         """,
+        (offset, PAGE_SIZE),
         fetch=True
     )
 
@@ -171,6 +179,8 @@ def main():
                 {rows}
             </tbody>
         </table>
+
+        {pager(page, total)}
     </div>
     """
 
