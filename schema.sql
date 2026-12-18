@@ -177,18 +177,16 @@ CREATE TABLE delivery (
 );
 
 
--- 5. Integrity constraints implemented directly
+-- 5. Integrity constraints
 
--- Unique customer emails.
--- Unique employee TINs.
--- Unique supplier TINs (primary key).
--- Unique workplace GPS coordinates.
--- Customers can only pay for their own orders:
--- implemented with a trigger in ICs.sql.
+-- Implemented directly in this file:
+-- IC-2: Unique customer e-mails (UNIQUE on customer.email).
+-- IC-3: Unique employee and supplier TINs (UNIQUE / PRIMARY KEY).
+-- IC-4: Unique workplace (lat, long) pairs (UNIQUE on workplace).
 
--- The following constraints will be implemented
--- separately in ICs.sql:
--- IC-1: No employee under 18 years of age.
--- IC-2: A workplace must be either an office or a warehouse,
---       but cannot be both.
--- IC-3: Every order must appear in contains.
+-- Implemented in ICs.sql (triggers and stored procedures):
+-- IC-1: Customers can only pay for their own orders.
+-- IC-5: No employee under 18 years of age.
+-- IC-6: A workplace must be either an office or a warehouse,
+--       but cannot be both (Appendix A comment).
+-- IC-7: Every order must appear in contains (Appendix A comment).

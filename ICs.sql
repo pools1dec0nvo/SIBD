@@ -63,7 +63,7 @@ EXECUTE PROCEDURE check_order_customer_change();
 
 
 -- ============================================================
--- IC-1: No employee may be under 18 years of age
+-- IC-5: No employee may be under 18 years of age
 -- ============================================================
 
 CREATE OR REPLACE FUNCTION check_employee_age()
@@ -86,7 +86,7 @@ EXECUTE PROCEDURE check_employee_age();
 
 
 -- ============================================================
--- IC-2: A workplace must be either an office or a warehouse,
+-- IC-6: A workplace must be either an office or a warehouse,
 --       but cannot be both
 -- ============================================================
 
@@ -171,7 +171,7 @@ EXECUTE PROCEDURE check_workplace_changes();
 
 
 -- ============================================================
--- IC-3: Every order must appear in contains
+-- IC-7: Every order must appear in contains
 -- ============================================================
 
 CREATE OR REPLACE FUNCTION check_order_contains()
