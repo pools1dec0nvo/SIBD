@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AmaVinted - Sales Management</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">A</div>
+
+            <div>
+                <h2>Ama<span>Vinted</span></h2>
+                <p>Sales Management System</p>
+            </div>
+        </div>
+
+        <!-- MAIN MENU -->
+        <div class="sidebar-section">
+
+            <p class="sidebar-label">MAIN MENU</p>
+
+            <a href="/index.py" class="sidebar-link">
+                <span class="sidebar-icon">⌂</span>
+                Dashboard
+            </a>
+
+            <a href="/customers.py" class="sidebar-link">
+                <span class="sidebar-icon">♙</span>
+                Customers
+            </a>
+
+            <a href="/products.py" class="sidebar-link">
+                <span class="sidebar-icon">▣</span>
+                Products
+            </a>
+
+            <a href="/suppliers.py" class="sidebar-link">
+                <span class="sidebar-icon">▤</span>
+                Suppliers
+            </a>
+
+        </div>
+
+        <!-- SALES MENU -->
+        <div class="sidebar-section">
+
+            <p class="sidebar-label">SALES</p>
+
+            <a href="/orders.py" class="sidebar-link">
+                <span class="sidebar-icon">▧</span>
+                Orders
+            </a>
+
+            <a href="/payments.py" class="sidebar-link">
+                <span class="sidebar-icon">€</span>
+                Payments
+            </a>
+
+        </div>
+
+        <!-- SIDEBAR FOOTER -->
+        <div class="sidebar-footer">
+
+            <div class="sidebar-footer-icon">DB</div>
+
+            <div>
+                <strong>AmaVinted</strong>
+                <p>Academic Year 2026/27</p>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div>
+                <p class="topbar-subtitle">
+                    AmaVinted Management Platform
+                </p>
+
+                <h1>Sales Management System</h1>
+            </div>
+
+            <div class="topbar-status">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <main class="page-content">
+
+            {content}
+
+        </main>
+
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            AmaVinted · Database Project · SIBD 2026/2027
+        </footer>
+
+    </div>
+
+
+    <!-- ACTIVE MENU ITEM -->
+    <script>
+        const currentPage = window.location.pathname;
+
+        document.querySelectorAll(".sidebar-link").forEach(link => {
+
+            const linkPage = new URL(link.href).pathname;
+
+            if (linkPage === currentPage) {
+                link.classList.add("active");
+            }
+
+        });
+    </script>
+
+</body>
+</html>
