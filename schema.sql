@@ -39,8 +39,6 @@ CREATE TABLE "order" (
     cust_no INTEGER NOT NULL,
     date DATE NOT NULL,
 
-    UNIQUE (order_no, cust_no),
-
     FOREIGN KEY (cust_no)
         REFERENCES customer (cust_no)
 );
@@ -117,8 +115,8 @@ CREATE TABLE pay (
     FOREIGN KEY (order_no)
         REFERENCES sale (order_no),
 
-    FOREIGN KEY (order_no, cust_no)
-        REFERENCES "order" (order_no, cust_no)
+    FOREIGN KEY (cust_no)
+        REFERENCES customer (cust_no)
 );
 
 CREATE TABLE process (
@@ -185,8 +183,8 @@ CREATE TABLE delivery (
 -- Unique employee TINs.
 -- Unique supplier TINs (primary key).
 -- Unique workplace GPS coordinates.
--- Customers can only pay for their own orders,
--- enforced through the composite foreign key in pay.
+-- Customers can only pay for their own orders:
+-- implemented with a trigger in ICs.sql.
 
 -- The following constraints will be implemented
 -- separately in ICs.sql:

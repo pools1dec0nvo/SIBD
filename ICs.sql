@@ -7,6 +7,62 @@
 
 
 -- ============================================================
+-- IC-1: Customers can only pay for the Sale of an Order
+--       they have placed themselves
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION check_payment_customer()
+RETURNS TRIGGER AS
+$$
+BEGIN
+    IF NEW.cust_no <> (
+        SELECT o.cust_no
+        FROM "order" o
+        WHERE o.order_no = NEW.order_no
+    ) THEN
+        RAISE EXCEPTION
+            'Customer % did not place order %',
+            NEW.cust_no, NEW.order_no;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_check_payment_customer
+BEFORE INSERT OR UPDATE ON pay
+FOR EACH ROW
+EXECUTE PROCEDURE check_payment_customer();
+
+
+-- An order that was already paid cannot change its customer.
+
+CREATE OR REPLACE FUNCTION check_order_customer_change()
+RETURNS TRIGGER AS
+$$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM pay p
+        WHERE p.order_no = NEW.order_no
+          AND p.cust_no <> NEW.cust_no
+    ) THEN
+        RAISE EXCEPTION
+            'Order % was paid by another customer',
+            NEW.order_no;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_check_order_customer_change
+BEFORE UPDATE OF cust_no ON "order"
+FOR EACH ROW
+EXECUTE PROCEDURE check_order_customer_change();
+
+
+-- ============================================================
 -- IC-1: No employee may be under 18 years of age
 -- ============================================================
 
