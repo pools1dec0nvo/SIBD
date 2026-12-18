@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import sys
+import os
 import html
 
 import psycopg2
@@ -9,64 +9,60 @@ from db import execute_query
 from common import render_page, get_post_data
 
 
-
 def main():
     message = ""
     message_type = "success"
 
     # Process submitted forms.
-    if sys.argv is not None:
-        import os
+    if os.environ.get("REQUEST_METHOD") == "POST":
+        form = get_post_data()
+        action = form.get("action", [""])[0]
 
-        if os.environ.get("REQUEST_METHOD") == "POST":
-            form = get_post_data()
-            action = form.get("action", [""])[0]
+        try:
+            if action == "add":
+                cust_no = int(form.get("cust_no", [""])[0])
+                name = form.get("name", [""])[0].strip()
+                email = form.get("email", [""])[0].strip()
+                phone = form.get("phone", [""])[0].strip() or None
+                address = form.get("address", [""])[0].strip() or None
 
-            try:
-                if action == "add":
-                    cust_no = int(form.get("cust_no", [""])[0])
-                    name = form.get("name", [""])[0].strip()
-                    email = form.get("email", [""])[0].strip()
-                    phone = form.get("phone", [""])[0].strip() or None
-                    address = form.get("address", [""])[0].strip() or None
+                if not name or not email:
+                    raise ValueError("Name and email are required.")
 
-                    if not name or not email:
-                        raise ValueError("Name and email are required.")
-
-                    execute_query(
-                        """
-                        INSERT INTO customer (cust_no, name, email, phone, address)
-                        VALUES (%s, %s, %s, %s, %s)
-                        """,
-                        (cust_no, name, email, phone, address)
-                    )
-
-                    message = "Customer registered successfully."
-
-                elif action == "delete":
-                    cust_no = int(form.get("cust_no", [""])[0])
-
-                    execute_query(
-                        "DELETE FROM customer WHERE cust_no = %s",
-                        (cust_no,)
-                    )
-
-                    message = "Customer removed successfully."
-
-            except ValueError as error:
-                message = str(error)
-                message_type = "error"
-
-            except psycopg2.IntegrityError:
-                message = (
-                    "Operation failed. The customer number or email may already exist, "
-                    "or the customer may have associated orders."
+                execute_query(
+                    """
+                    INSERT INTO customer (cust_no, name, email, phone, address)
+                    VALUES (%s, %s, %s, %s, %s)
+                    """,
+                    (cust_no, name, email, phone, address)
                 )
-                message_type = "error"
 
-            except Exception:
-                message = "An unexpected database error occurred."
-                message_type = "error"
+                message = "Customer registered successfully."
+
+            elif action == "delete":
+                cust_no = int(form.get("cust_no", [""])[0])
+
+                execute_query(
+                    "DELETE FROM customer WHERE cust_no = %s",
+                    (cust_no,)
+                )
+
+                message = "Customer removed successfully."
+
+        except ValueError as error:
+            message = str(error)
+            message_type = "error"
+
+        except psycopg2.IntegrityError:
+            message = (
+                "Operation failed. The customer number or email may already "
+                "exist, or the customer may have associated orders."
+            )
+            message_type = "error"
+
+        except Exception:
+            message = "An unexpected database error occurred."
+            message_type = "error"
 
     # Retrieve all customers.
     customers = execute_query(
