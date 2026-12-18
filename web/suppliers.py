@@ -5,9 +5,33 @@ import html
 
 import psycopg2
 
-from db import execute_query
+from db import execute_query, get_connection
 from common import render_page, get_post_data
 
+
+
+def delete_supplier(tin):
+    """
+    Deletes a supplier together with its deliveries
+    in a single transaction.
+    Returns False if the supplier does not exist.
+    """
+    connection = get_connection()
+
+    try:
+        with connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "DELETE FROM delivery WHERE tin = %s", (tin,)
+                )
+                cursor.execute(
+                    "DELETE FROM supplier WHERE tin = %s RETURNING tin",
+                    (tin,)
+                )
+                return cursor.fetchone() is not None
+
+    finally:
+        connection.close()
 
 
 def main():
@@ -46,17 +70,7 @@ def main():
                 if not tin:
                     raise ValueError("Supplier TIN is required.")
 
-                result = execute_query(
-                    """
-                    DELETE FROM supplier
-                    WHERE tin = %s
-                    RETURNING tin
-                    """,
-                    (tin,),
-                    fetch=True
-                )
-
-                if result:
+                if delete_supplier(tin):
                     message = "Supplier removed successfully."
                 else:
                     message = "Supplier not found."
@@ -68,9 +82,8 @@ def main():
 
         except psycopg2.IntegrityError:
             message = (
-                "Operation failed. The TIN may already exist, "
-                "the product may not exist, or the supplier may "
-                "be associated with a delivery."
+                "Operation failed. The TIN may already exist "
+                "or the product may not exist."
             )
             message_type = "error"
 
