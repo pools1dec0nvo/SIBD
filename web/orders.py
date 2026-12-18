@@ -6,8 +6,7 @@ import html
 import psycopg2
 
 from db import execute_query, get_connection
-from common import render_page, get_post_data
-
+from common import render_page, get_post_data, get_page, pager, PAGE_SIZE
 
 
 def create_order(order_no, cust_no, order_date, selected_products):
@@ -133,7 +132,13 @@ def main():
             message = "An unexpected database error occurred."
             message_type = "error"
 
-    # Retrieve existing orders and their customers.
+    # Retrieve the requested page of orders.
+    total = execute_query(
+        'SELECT COUNT(*) FROM "order"',
+        fetch=True
+    )[0][0]
+    page, offset = get_page(total)
+
     orders = execute_query(
         """
         SELECT
@@ -146,7 +151,10 @@ def main():
         LEFT JOIN contains co ON o.order_no = co.order_no
         GROUP BY o.order_no, o.date, c.name
         ORDER BY o.date DESC, o.order_no
+        OFFSET %s ROWS
+        FETCH FIRST %s ROWS ONLY
         """,
+        (offset, PAGE_SIZE),
         fetch=True
     )
 
@@ -248,6 +256,8 @@ def main():
                 {rows}
             </tbody>
         </table>
+
+        {pager(page, total)}
     </div>
     """
 
