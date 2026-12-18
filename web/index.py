@@ -6,7 +6,6 @@ from db import execute_query
 from common import render_page
 
 
-
 def get_dashboard_data():
 
     # General statistics
