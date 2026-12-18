@@ -19,10 +19,10 @@ def get_dashboard_data():
     stats = execute_query("""
         SELECT
             (SELECT COUNT(*) FROM customer),
-            (SELECT COUNT(*) FROM orders),
+            (SELECT COUNT(*) FROM "order"),
             (SELECT COUNT(*) FROM product),
             (SELECT COUNT(*)
-             FROM orders o
+             FROM "order" o
              LEFT JOIN pay p ON o.order_no = p.order_no
              WHERE p.order_no IS NULL)
     """, fetch=True)[0]
@@ -32,7 +32,7 @@ def get_dashboard_data():
         SELECT
             COUNT(*) FILTER (WHERE p.order_no IS NOT NULL),
             COUNT(*) FILTER (WHERE p.order_no IS NULL)
-        FROM orders o
+        FROM "order" o
         LEFT JOIN pay p ON o.order_no = p.order_no
     """, fetch=True)[0]
 
@@ -42,7 +42,7 @@ def get_dashboard_data():
             m.month,
             COUNT(o.order_no)
         FROM generate_series(1, 12) AS m(month)
-        LEFT JOIN orders o
+        LEFT JOIN "order" o
             ON EXTRACT(MONTH FROM o.date) = m.month
             AND o.date >= DATE '2026-01-01'
             AND o.date < DATE '2027-01-01'
@@ -56,7 +56,7 @@ def get_dashboard_data():
             m.month,
             COALESCE(SUM(co.qty * p.price), 0)
         FROM generate_series(1, 12) AS m(month)
-        LEFT JOIN orders o
+        LEFT JOIN "order" o
             ON EXTRACT(MONTH FROM o.date) = m.month
             AND o.date >= DATE '2026-01-01'
             AND o.date < DATE '2027-01-01'

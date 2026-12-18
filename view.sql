@@ -19,7 +19,7 @@ SELECT
         c.address FROM POSITION(',' IN c.address) + 1
     )) AS city
 FROM contains co
-JOIN orders o
+JOIN "order" o
     ON co.order_no = o.order_no
 JOIN pay pa
     ON o.order_no = pa.order_no

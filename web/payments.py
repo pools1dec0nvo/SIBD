@@ -72,7 +72,7 @@ def main():
     unpaid_orders = execute_query(
         """
         SELECT o.order_no, o.date, c.cust_no, c.name
-        FROM orders o
+        FROM "order" o
         JOIN customer c ON o.cust_no = c.cust_no
         LEFT JOIN pay p ON o.order_no = p.order_no
         WHERE p.order_no IS NULL
@@ -102,7 +102,7 @@ def main():
         SELECT p.order_no, p.cust_no, c.name, o.date
         FROM pay p
         JOIN customer c ON p.cust_no = c.cust_no
-        JOIN orders o ON p.order_no = o.order_no
+        JOIN "order" o ON p.order_no = o.order_no
         ORDER BY p.order_no
         """,
         fetch=True

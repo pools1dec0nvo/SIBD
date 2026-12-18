@@ -125,14 +125,14 @@ DECLARE
     checked_order INTEGER;
 BEGIN
 
-    IF TG_TABLE_NAME = 'orders' THEN
+    IF TG_TABLE_NAME = 'order' THEN
 
         IF TG_OP <> 'DELETE' THEN
             checked_order := NEW.order_no;
 
             IF EXISTS (
                 SELECT 1
-                FROM orders
+                FROM "order"
                 WHERE order_no = checked_order
                   AND NOT EXISTS (
                       SELECT 1
@@ -153,7 +153,7 @@ BEGIN
 
             IF EXISTS (
                 SELECT 1
-                FROM orders
+                FROM "order"
                 WHERE order_no = checked_order
                   AND NOT EXISTS (
                       SELECT 1
@@ -172,7 +172,7 @@ BEGIN
 
             IF EXISTS (
                 SELECT 1
-                FROM orders
+                FROM "order"
                 WHERE order_no = checked_order
                   AND NOT EXISTS (
                       SELECT 1
@@ -194,7 +194,7 @@ $$ LANGUAGE plpgsql;
 
 
 CREATE CONSTRAINT TRIGGER tg_check_order_contains
-AFTER INSERT OR UPDATE ON orders
+AFTER INSERT OR UPDATE ON "order"
 DEFERRABLE INITIALLY DEFERRED
 FOR EACH ROW
 EXECUTE PROCEDURE check_order_contains();

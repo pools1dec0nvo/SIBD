@@ -41,7 +41,7 @@ def create_order(order_no, cust_no, order_date, selected_products):
                 # Insert the order.
                 cursor.execute(
                     """
-                    INSERT INTO orders (order_no, cust_no, date)
+                    INSERT INTO "order" (order_no, cust_no, date)
                     VALUES (%s, %s, %s)
                     """,
                     (order_no, cust_no, order_date)
@@ -158,7 +158,7 @@ def main():
             o.date,
             c.name,
             COUNT(co.sku) AS product_count
-        FROM orders o
+        FROM "order" o
         JOIN customer c ON o.cust_no = c.cust_no
         LEFT JOIN contains co ON o.order_no = co.order_no
         GROUP BY o.order_no, o.date, c.name

@@ -19,7 +19,7 @@ DROP TABLE IF EXISTS product;
 DROP TABLE IF EXISTS department;
 DROP TABLE IF EXISTS workplace;
 DROP TABLE IF EXISTS employee;
-DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS "order";
 DROP TABLE IF EXISTS customer;
 
 
@@ -33,7 +33,7 @@ CREATE TABLE customer (
     address VARCHAR(255)
 );
 
-CREATE TABLE orders (
+CREATE TABLE "order" (
     order_no INTEGER PRIMARY KEY,
     cust_no INTEGER NOT NULL,
     date DATE NOT NULL,
@@ -107,7 +107,7 @@ CREATE TABLE pay (
     cust_no INTEGER NOT NULL,
 
     FOREIGN KEY (order_no, cust_no)
-        REFERENCES orders (order_no, cust_no)
+        REFERENCES "order" (order_no, cust_no)
 );
 
 CREATE TABLE process (
@@ -120,7 +120,7 @@ CREATE TABLE process (
         REFERENCES employee (ssn),
 
     FOREIGN KEY (order_no)
-        REFERENCES orders (order_no)
+        REFERENCES "order" (order_no)
 );
 
 CREATE TABLE works (
@@ -148,7 +148,7 @@ CREATE TABLE contains (
     PRIMARY KEY (order_no, sku),
 
     FOREIGN KEY (order_no)
-        REFERENCES orders (order_no),
+        REFERENCES "order" (order_no),
 
     FOREIGN KEY (sku)
         REFERENCES product (sku)

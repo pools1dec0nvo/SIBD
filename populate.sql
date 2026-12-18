@@ -82,7 +82,7 @@ INSERT INTO delivery (address, tin) VALUES
 
 
 -- 10. ORDERS
-INSERT INTO orders (order_no, cust_no, date) VALUES
+INSERT INTO "order" (order_no, cust_no, date) VALUES
 (1, 1, DATE '2026-01-10'),
 (2, 2, DATE '2026-01-15'),
 (3, 3, DATE '2026-03-05'),
