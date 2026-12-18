@@ -6,8 +6,7 @@ import html
 import psycopg2
 
 from db import execute_query, get_connection
-from common import render_page, get_post_data
-
+from common import render_page, get_post_data, get_page, pager, PAGE_SIZE
 
 
 def delete_supplier(tin):
@@ -91,13 +90,22 @@ def main():
             message = "An unexpected database error occurred."
             message_type = "error"
 
-    # Retrieve all suppliers.
+    # Retrieve the requested page of suppliers.
+    total = execute_query(
+        "SELECT COUNT(*) FROM supplier",
+        fetch=True
+    )[0][0]
+    page, offset = get_page(total)
+
     suppliers = execute_query(
         """
         SELECT tin, name, address, sku, date
         FROM supplier
         ORDER BY tin
+        OFFSET %s ROWS
+        FETCH FIRST %s ROWS ONLY
         """,
+        (offset, PAGE_SIZE),
         fetch=True
     )
 
@@ -177,6 +185,8 @@ def main():
                 {rows}
             </tbody>
         </table>
+
+        {pager(page, total)}
     </div>
     """
 
