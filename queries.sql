@@ -30,17 +30,15 @@ HAVING SUM(co.qty * p.price) >= ALL (
 SELECT e.name
 FROM employee e
 WHERE NOT EXISTS (
-    SELECT DISTINCT o.date
+    SELECT *
     FROM "order" o
-    WHERE o.date >= DATE '2026-01-01'
-      AND o.date < DATE '2027-01-01'
+    WHERE EXTRACT(YEAR FROM o.date) = 2026
       AND NOT EXISTS (
           SELECT *
           FROM process pr
-          JOIN "order" processed_order
-            ON processed_order.order_no = pr.order_no
+          JOIN "order" po ON po.order_no = pr.order_no
           WHERE pr.ssn = e.ssn
-            AND processed_order.date = o.date
+            AND po.date = o.date
       )
 );
 
@@ -51,8 +49,7 @@ WHERE NOT EXISTS (
 SELECT EXTRACT(MONTH FROM o.date) AS month,
        COUNT(*) AS unpaid_orders
 FROM "order" o
-WHERE o.date >= DATE '2026-01-01'
-  AND o.date < DATE '2027-01-01'
+WHERE EXTRACT(YEAR FROM o.date) = 2026
   AND NOT EXISTS (
       SELECT *
       FROM pay pa
