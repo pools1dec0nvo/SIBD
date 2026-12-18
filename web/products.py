@@ -7,8 +7,7 @@ from decimal import Decimal, InvalidOperation
 import psycopg2
 
 from db import execute_query, get_connection, delete_orders
-from common import render_page, get_post_data
-
+from common import render_page, get_post_data, get_page, pager, PAGE_SIZE
 
 
 def delete_product(sku):
@@ -163,13 +162,22 @@ def main():
             message = "An unexpected database error occurred."
             message_type = "error"
 
-    # Retrieve all products.
+    # Retrieve the requested page of products.
+    total = execute_query(
+        "SELECT COUNT(*) FROM product",
+        fetch=True
+    )[0][0]
+    page, offset = get_page(total)
+
     products = execute_query(
         """
         SELECT sku, name, description, price, ean
         FROM product
         ORDER BY sku
+        OFFSET %s ROWS
+        FETCH FIRST %s ROWS ONLY
         """,
+        (offset, PAGE_SIZE),
         fetch=True
     )
 
@@ -268,6 +276,8 @@ def main():
                 {rows}
             </tbody>
         </table>
+
+        {pager(page, total)}
     </div>
     """
 
