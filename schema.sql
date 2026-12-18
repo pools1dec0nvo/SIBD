@@ -13,6 +13,7 @@ DROP TABLE IF EXISTS supplier;
 DROP TABLE IF EXISTS process;
 DROP TABLE IF EXISTS works;
 DROP TABLE IF EXISTS pay;
+DROP TABLE IF EXISTS sale;
 DROP TABLE IF EXISTS office;
 DROP TABLE IF EXISTS warehouse;
 DROP TABLE IF EXISTS product;
@@ -102,9 +103,19 @@ CREATE TABLE warehouse (
 
 -- 4. Relationships
 
+CREATE TABLE sale (
+    order_no INTEGER PRIMARY KEY,
+
+    FOREIGN KEY (order_no)
+        REFERENCES "order" (order_no)
+);
+
 CREATE TABLE pay (
     order_no INTEGER PRIMARY KEY,
     cust_no INTEGER NOT NULL,
+
+    FOREIGN KEY (order_no)
+        REFERENCES sale (order_no),
 
     FOREIGN KEY (order_no, cust_no)
         REFERENCES "order" (order_no, cust_no)

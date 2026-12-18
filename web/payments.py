@@ -8,7 +8,7 @@ from pathlib import Path
 
 import psycopg2
 
-from db import execute_query
+from db import execute_query, get_connection
 
 
 TEMPLATE_PATH = Path(__file__).parent / "templates" / "base.html"
@@ -27,6 +27,35 @@ def get_post_data():
     return parse_qs(body)
 
 
+def register_payment(order_no, cust_no):
+    """
+    Turns an order into a sale and registers its payment
+    in a single transaction.
+    """
+    connection = get_connection()
+
+    try:
+        with connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO sale (order_no)
+                    SELECT %s
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM sale WHERE order_no = %s
+                    )
+                    """,
+                    (order_no, order_no)
+                )
+                cursor.execute(
+                    "INSERT INTO pay (order_no, cust_no) VALUES (%s, %s)",
+                    (order_no, cust_no)
+                )
+
+    finally:
+        connection.close()
+
+
 def main():
     message = ""
     message_type = "success"
@@ -41,14 +70,7 @@ def main():
                 order_no = int(form.get("order_no", [""])[0])
                 cust_no = int(form.get("cust_no", [""])[0])
 
-                # Register the payment.
-                execute_query(
-                    """
-                    INSERT INTO pay (order_no, cust_no)
-                    VALUES (%s, %s)
-                    """,
-                    (order_no, cust_no)
-                )
+                register_payment(order_no, cust_no)
 
                 message = "Payment registered successfully."
 

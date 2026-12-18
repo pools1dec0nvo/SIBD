@@ -100,9 +100,15 @@ INSERT INTO contains (order_no, sku, qty) VALUES
 (5, 'P4', 2);
 
 
--- 12. PAYMENTS
--- Orders 1, 2, 3 and 4 are paid.
+-- 12. SALES AND PAYMENTS
+-- Orders 1, 2, 3 and 4 become sales and are paid.
 -- Order 5 remains unpaid.
+INSERT INTO sale (order_no) VALUES
+(1),
+(2),
+(3),
+(4);
+
 INSERT INTO pay (order_no, cust_no) VALUES
 (1, 1),
 (2, 2),
