@@ -6,9 +6,65 @@ from decimal import Decimal, InvalidOperation
 
 import psycopg2
 
-from db import execute_query
+from db import execute_query, get_connection, delete_orders
 from common import render_page, get_post_data
 
+
+
+def delete_product(sku):
+    """
+    Deletes a product in a single transaction.
+
+    Order lines with the product are removed, orders left empty are
+    removed too (every order must contain a product) and supplier
+    contracts for the product are detached.
+    Returns False if the product does not exist.
+    """
+    connection = get_connection()
+
+    try:
+        with connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT order_no FROM contains WHERE sku = %s",
+                    (sku,)
+                )
+                affected_orders = [row[0] for row in cursor.fetchall()]
+
+                cursor.execute(
+                    "DELETE FROM contains WHERE sku = %s", (sku,)
+                )
+
+                cursor.execute(
+                    """
+                    SELECT o.order_no
+                    FROM "order" o
+                    WHERE o.order_no = ANY(%s)
+                      AND NOT EXISTS (
+                          SELECT *
+                          FROM contains c
+                          WHERE c.order_no = o.order_no
+                      )
+                    """,
+                    (affected_orders,)
+                )
+                empty_orders = [row[0] for row in cursor.fetchall()]
+
+                delete_orders(cursor, empty_orders)
+
+                cursor.execute(
+                    "UPDATE supplier SET sku = NULL WHERE sku = %s",
+                    (sku,)
+                )
+
+                cursor.execute(
+                    "DELETE FROM product WHERE sku = %s RETURNING sku",
+                    (sku,)
+                )
+                return cursor.fetchone() is not None
+
+    finally:
+        connection.close()
 
 
 def main():
@@ -87,17 +143,7 @@ def main():
             elif action == "delete":
                 sku = form.get("sku", [""])[0].strip()
 
-                result = execute_query(
-                    """
-                    DELETE FROM product
-                    WHERE sku = %s
-                    RETURNING sku
-                    """,
-                    (sku,),
-                    fetch=True
-                )
-
-                if result:
+                if delete_product(sku):
                     message = "Product removed successfully."
                 else:
                     message = "Product not found."
@@ -109,8 +155,7 @@ def main():
 
         except psycopg2.IntegrityError:
             message = (
-                "Operation failed. The SKU or EAN may already exist, "
-                "or the product may be associated with orders or suppliers."
+                "Operation failed. The SKU or EAN may already exist."
             )
             message_type = "error"
 
