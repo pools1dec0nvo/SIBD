@@ -87,7 +87,8 @@ INSERT INTO "order" (order_no, cust_no, date) VALUES
 (2, 2, DATE '2026-01-15'),
 (3, 3, DATE '2026-03-05'),
 (4, 1, DATE '2025-12-20'),
-(5, 2, DATE '2026-04-01');
+(5, 2, DATE '2026-04-01'),
+(6, 3, DATE '2026-06-12');
 
 
 -- 11. ORDER CONTENTS
@@ -97,12 +98,13 @@ INSERT INTO contains (order_no, sku, qty) VALUES
 (2, 'P2', 3),
 (3, 'P3', 1),
 (4, 'P1', 1),
-(5, 'P4', 2);
+(5, 'P4', 2),
+(6, 'P2', 1);
 
 
 -- 12. SALES AND PAYMENTS
 -- Orders 1, 2, 3 and 4 become sales and are paid.
--- Order 5 remains unpaid.
+-- Orders 5 and 6 remain unpaid (different months).
 INSERT INTO sale (order_no) VALUES
 (1),
 (2),
@@ -124,6 +126,7 @@ INSERT INTO process (ssn, order_no) VALUES
 ('1111', 2),
 ('1111', 3),
 ('1111', 5),
+('1111', 6),
 ('2222', 2),
 ('3333', 3);
 
