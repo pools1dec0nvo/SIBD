@@ -78,11 +78,15 @@ def main():
             message = "Please enter valid order and customer numbers."
             message_type = "error"
 
+        except psycopg2.errors.RaiseException as error:
+            # Raised by the IC-1 trigger.
+            message = error.diag.message_primary
+            message_type = "error"
+
         except psycopg2.IntegrityError:
             message = (
                 "Payment could not be registered. Check whether the order "
-                "exists, belongs to the selected customer, or has already "
-                "been paid."
+                "exists and has not already been paid."
             )
             message_type = "error"
 
