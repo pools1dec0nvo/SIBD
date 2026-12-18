@@ -6,7 +6,7 @@ import html
 import psycopg2
 
 from db import execute_query, get_connection, delete_orders
-from common import render_page, get_post_data
+from common import render_page, get_post_data, get_page, pager, PAGE_SIZE
 
 
 def delete_customer(cust_no):
@@ -96,13 +96,22 @@ def main():
             message = "An unexpected database error occurred."
             message_type = "error"
 
-    # Retrieve all customers.
+    # Retrieve the requested page of customers.
+    total = execute_query(
+        "SELECT COUNT(*) FROM customer",
+        fetch=True
+    )[0][0]
+    page, offset = get_page(total)
+
     customers = execute_query(
         """
         SELECT cust_no, name, email, phone, address
         FROM customer
         ORDER BY cust_no
+        OFFSET %s ROWS
+        FETCH FIRST %s ROWS ONLY
         """,
+        (offset, PAGE_SIZE),
         fetch=True
     )
 
@@ -181,6 +190,8 @@ def main():
                 {rows}
             </tbody>
         </table>
+
+        {pager(page, total)}
     </div>
     """
 
