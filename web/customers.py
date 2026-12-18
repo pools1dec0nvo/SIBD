@@ -5,8 +5,41 @@ import html
 
 import psycopg2
 
-from db import execute_query
+from db import execute_query, get_connection, delete_orders
 from common import render_page, get_post_data
+
+
+def delete_customer(cust_no):
+    """
+    Deletes a customer together with their orders and payments
+    in a single transaction.
+    Returns False if the customer does not exist.
+    """
+    connection = get_connection()
+
+    try:
+        with connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    'SELECT order_no FROM "order" WHERE cust_no = %s',
+                    (cust_no,)
+                )
+                order_nos = [row[0] for row in cursor.fetchall()]
+
+                delete_orders(cursor, order_nos)
+
+                cursor.execute(
+                    """
+                    DELETE FROM customer
+                    WHERE cust_no = %s
+                    RETURNING cust_no
+                    """,
+                    (cust_no,)
+                )
+                return cursor.fetchone() is not None
+
+    finally:
+        connection.close()
 
 
 def main():
@@ -42,12 +75,11 @@ def main():
             elif action == "delete":
                 cust_no = int(form.get("cust_no", [""])[0])
 
-                execute_query(
-                    "DELETE FROM customer WHERE cust_no = %s",
-                    (cust_no,)
-                )
-
-                message = "Customer removed successfully."
+                if delete_customer(cust_no):
+                    message = "Customer removed successfully."
+                else:
+                    message = "Customer not found."
+                    message_type = "error"
 
         except ValueError as error:
             message = str(error)
@@ -55,8 +87,8 @@ def main():
 
         except psycopg2.IntegrityError:
             message = (
-                "Operation failed. The customer number or email may already "
-                "exist, or the customer may have associated orders."
+                "Operation failed. The customer number or email "
+                "may already exist."
             )
             message_type = "error"
 

@@ -45,3 +45,30 @@ def execute_query(query, params=None, fetch=False):
 
     finally:
         connection.close()
+
+
+def delete_orders(cursor, order_nos):
+    """
+    Delete the given orders together with the rows that depend on them.
+
+    Cascading deletes are not allowed, so every dependent table is
+    cleaned explicitly. The caller owns the transaction.
+    """
+    if not order_nos:
+        return
+
+    cursor.execute(
+        "DELETE FROM pay WHERE order_no = ANY(%s)", (order_nos,)
+    )
+    cursor.execute(
+        "DELETE FROM sale WHERE order_no = ANY(%s)", (order_nos,)
+    )
+    cursor.execute(
+        "DELETE FROM process WHERE order_no = ANY(%s)", (order_nos,)
+    )
+    cursor.execute(
+        "DELETE FROM contains WHERE order_no = ANY(%s)", (order_nos,)
+    )
+    cursor.execute(
+        'DELETE FROM "order" WHERE order_no = ANY(%s)', (order_nos,)
+    )
